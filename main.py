@@ -15,6 +15,10 @@ clock = pygame.time.Clock()
 BALL_RADIUS = 15
 LINE_Y = HEIGHT // 2
 
+# Lose position
+LOSE_X = WIDTH - 100
+LOSE_Y = LINE_Y
+
 COLORS = [(255, 0, 0), (0, 255, 0), (0, 0, 255)]
 
 # Create balls chain
@@ -96,6 +100,16 @@ while running:
         desired_x = prev.x - SPACING
         curr.x += (desired_x - curr.x) * 0.5
 
+    # check lose condition for X position
+    if chain and chain[0].x >= LOSE_X:
+        font = pygame.font.SysFont(None, 60)
+        text = font.render("HAI PERSO!", True, (255, 0, 0))
+        rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        screen.blit(text, rect)
+        pygame.display.flip()
+        pygame.time.wait(3000)
+        running = False
+
     # check collision between projectiles and ball chain
     for p in projectiles[:]:
         p.update()
@@ -106,6 +120,16 @@ while running:
                 remove_matches(idx)
                 projectiles.remove(p)
                 break
+
+    # check victory
+    if len(chain) == 0:
+        font = pygame.font.SysFont(None, 60)
+        text = font.render("HAI VINTO!", True, (255, 255, 0))
+        rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        screen.blit(text, rect)
+        pygame.display.flip()
+        pygame.time.wait(3000)
+        running = False
 
     # draw ball chain
     for ball in chain:

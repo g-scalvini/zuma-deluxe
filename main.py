@@ -16,6 +16,11 @@ BALL_RADIUS = 15
 LINE_Y = HEIGHT // 2
 PATH_WIDTH = 50
 
+# Multiple match config
+pending_match_check = False
+match_check_timer = 0
+MATCH_DELAY = 20
+
 # Lose position
 LOSE_X = WIDTH - 100
 LOSE_Y = LINE_Y
@@ -59,6 +64,11 @@ def insert_ball(projectile):
 
 def remove_matches(index):
     global chain
+    global pending_match_check
+    global match_check_timer
+
+    if index < 0 or index >= len(chain):
+        return
 
     color = chain[index].color
 
@@ -72,6 +82,9 @@ def remove_matches(index):
 
     if right - left + 1 >= 3:
         del chain[left:right + 1]
+        # activate delayed check
+        pending_match_check = True
+        match_check_timer = MATCH_DELAY
 
 # Run game
 running = True
@@ -116,6 +129,16 @@ while running:
 
         desired_x = prev.x - SPACING
         curr.x += (desired_x - curr.x) * 0.5
+
+    # delayed combo check
+    if pending_match_check:
+        match_check_timer -= 1
+        if match_check_timer <= 0:
+            pending_match_check = False
+            for i in range(len(chain) - 1):
+                if chain[i].color == chain[i + 1].color:
+                    remove_matches(i)
+                    break
 
     # check lose condition for X position
     if chain and chain[0].x >= LOSE_X:

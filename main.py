@@ -14,6 +14,7 @@ clock = pygame.time.Clock()
 
 BALL_RADIUS = 15
 LINE_Y = HEIGHT // 2
+PATH_WIDTH = 50
 
 # Lose position
 LOSE_X = WIDTH - 100
@@ -24,7 +25,7 @@ COLORS = [(255, 0, 0), (0, 255, 0), (0, 0, 255)]
 # Create balls chain
 chain = []
 for i in range(5):
-    chain.append(Ball(screen, 100 + i * (BALL_RADIUS * 2), random.choice(COLORS)))
+    chain.append(Ball(screen, 100 + i * (BALL_RADIUS * 2), LINE_Y, random.choice(COLORS)))
 
 # Prepare shooter and projectiles
 projectiles = []
@@ -52,7 +53,7 @@ def insert_ball(projectile):
     else:
         insert_index = closest_index + 1
 
-    chain.insert(insert_index, Ball(screen, projectile.x, projectile.color))
+    chain.insert(insert_index, Ball(screen, projectile.x, LINE_Y, projectile.color))
 
     return insert_index
 
@@ -78,6 +79,22 @@ current_color = random.choice(COLORS)
 while running:
     screen.fill((30, 30, 30))
 
+    # draw path for balls
+    pygame.draw.line(
+        screen,
+        (255, 255, 255),
+        (0, LINE_Y - PATH_WIDTH // 2),
+        (WIDTH, LINE_Y - PATH_WIDTH // 2),
+        3
+    )
+    pygame.draw.line(
+        screen,
+        (255, 255, 255),
+        (0, LINE_Y + PATH_WIDTH // 2),
+        (WIDTH, LINE_Y + PATH_WIDTH // 2),
+        3
+    )
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -102,10 +119,13 @@ while running:
 
     # check lose condition for X position
     if chain and chain[0].x >= LOSE_X:
+        screen.fill((30, 30, 30))
+
         font = pygame.font.SysFont(None, 60)
         text = font.render("HAI PERSO!", True, (255, 0, 0))
         rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
         screen.blit(text, rect)
+
         pygame.display.flip()
         pygame.time.wait(3000)
         running = False
@@ -123,11 +143,14 @@ while running:
 
     # check victory
     if len(chain) == 0:
+        screen.fill((30, 30, 30))
+
         font = pygame.font.SysFont(None, 60)
         text = font.render("HAI VINTO!", True, (255, 255, 0))
         rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
         screen.blit(text, rect)
         pygame.display.flip()
+
         pygame.time.wait(3000)
         running = False
 

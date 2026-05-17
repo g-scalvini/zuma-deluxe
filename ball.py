@@ -4,10 +4,10 @@ LINE_Y = 350
 BALL_RADIUS = 15
 
 class Ball:
-    def __init__(self, screen, x, color):
+    def __init__(self, screen, x, y, color):
         self.screen = screen
         self.x = x
-        self.y = LINE_Y
+        self.y = y
         self.color = color
 
     def draw(self):

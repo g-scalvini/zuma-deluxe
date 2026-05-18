@@ -1,7 +1,7 @@
 import pygame
 
-LINE_Y = 350
 BALL_RADIUS = 15
+
 
 class Ball:
     def __init__(self, screen, x, y, color):

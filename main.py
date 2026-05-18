@@ -1,6 +1,6 @@
+import math
 import pygame
 import random
-import math
 
 from ball import Ball
 from projectile import Projectile
@@ -41,6 +41,7 @@ def check_collision(p, ball):
     dist = math.hypot(p.x - ball.x, p.y - ball.y)
     return dist < BALL_RADIUS * 2
 
+
 def insert_ball(projectile):
     global chain
 
@@ -61,6 +62,7 @@ def insert_ball(projectile):
     chain.insert(insert_index, Ball(screen, projectile.x, LINE_Y, projectile.color))
 
     return insert_index
+
 
 def remove_matches(index):
     global chain
@@ -85,6 +87,7 @@ def remove_matches(index):
         # activate delayed check
         pending_match_check = True
         match_check_timer = MATCH_DELAY
+
 
 # Run game
 running = True

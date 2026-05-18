@@ -1,7 +1,8 @@
-import pygame
 import math
+import pygame
 
 BALL_RADIUS = 15
+
 
 class Projectile:
     def __init__(self, screen, x, y, target_x, target_y, color):

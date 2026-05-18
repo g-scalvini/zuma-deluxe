@@ -4,6 +4,7 @@ BALL_RADIUS = 15
 
 
 class Ball:
+
     def __init__(self, screen, x, y, color):
         self.screen = screen
         self.x = x

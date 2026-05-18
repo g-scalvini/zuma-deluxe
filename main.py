@@ -2,7 +2,8 @@ import math
 import pygame
 import random
 
-from ball import Ball
+from ball import Ball, BALL_RADIUS
+from path import Path, PATH_WIDTH
 from projectile import Projectile
 
 # Initialize environment
@@ -12,9 +13,8 @@ WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
-BALL_RADIUS = 15
 LINE_Y = HEIGHT // 2
-PATH_WIDTH = 50
+path = Path(LINE_Y)
 
 # Multiple match config
 pending_match_check = False
@@ -22,15 +22,20 @@ match_check_timer = 0
 MATCH_DELAY = 20
 
 # Lose position
-LOSE_X = WIDTH - 100
-LOSE_Y = LINE_Y
+LOSE_X = WIDTH - 10
+LOSE_Y = path.get_y(LOSE_X)
 
 COLORS = [(255, 0, 0), (0, 255, 0), (0, 0, 255)]
 
 # Create balls chain
 chain = []
 for i in range(5):
-    chain.append(Ball(screen, 100 + i * (BALL_RADIUS * 2), LINE_Y, random.choice(COLORS)))
+    x = 100 + i * (BALL_RADIUS * 2)
+    y = path.get_y(x)
+
+    chain.append(
+        Ball(screen, x, y, random.choice(COLORS))
+    )
 
 # Prepare shooter and projectiles
 projectiles = []
@@ -59,7 +64,12 @@ def insert_ball(projectile):
     else:
         insert_index = closest_index + 1
 
-    chain.insert(insert_index, Ball(screen, projectile.x, LINE_Y, projectile.color))
+    y = path.get_y(projectile.x)
+
+    chain.insert(
+        insert_index,
+        Ball(screen, projectile.x, y, projectile.color)
+    )
 
     return insert_index
 
@@ -96,18 +106,33 @@ while running:
     screen.fill((30, 30, 30))
 
     # draw path for balls
-    pygame.draw.line(
+    top_points = []
+    bottom_points = []
+
+    for x in range(0, WIDTH, 5):
+        center_y = path.get_y(x)
+
+        top_points.append(
+            (x, center_y - PATH_WIDTH // 2)
+        )
+
+        bottom_points.append(
+            (x, center_y + PATH_WIDTH // 2)
+        )
+
+    pygame.draw.lines(
         screen,
         (255, 255, 255),
-        (0, LINE_Y - PATH_WIDTH // 2),
-        (WIDTH, LINE_Y - PATH_WIDTH // 2),
+        False,
+        top_points,
         3
     )
-    pygame.draw.line(
+
+    pygame.draw.lines(
         screen,
         (255, 255, 255),
-        (0, LINE_Y + PATH_WIDTH // 2),
-        (WIDTH, LINE_Y + PATH_WIDTH // 2),
+        False,
+        bottom_points,
         3
     )
 
@@ -126,12 +151,14 @@ while running:
     SPACING = BALL_RADIUS * 2
     SPEED = 0.5
     chain[0].x += SPEED
+    chain[0].y = path.get_y(chain[0].x)
     for i in range(1, len(chain)):
         prev = chain[i - 1]
         curr = chain[i]
 
         desired_x = prev.x - SPACING
         curr.x += (desired_x - curr.x) * 0.5
+        curr.y = path.get_y(curr.x)
 
     # delayed combo check
     if pending_match_check:
@@ -144,17 +171,25 @@ while running:
                     break
 
     # check lose condition for X position
-    if chain and chain[0].x >= LOSE_X:
-        screen.fill((30, 30, 30))
+    if chain:
+        head = chain[0]
 
-        font = pygame.font.SysFont(None, 60)
-        text = font.render("HAI PERSO!", True, (255, 0, 0))
-        rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-        screen.blit(text, rect)
+        dist_to_end = math.hypot(
+            head.x - LOSE_X,
+            head.y - LOSE_Y
+        )
 
-        pygame.display.flip()
-        pygame.time.wait(3000)
-        running = False
+        if dist_to_end < BALL_RADIUS:
+            screen.fill((30, 30, 30))
+
+            font = pygame.font.SysFont(None, 60)
+            text = font.render("HAI PERSO!", True, (255, 0, 0))
+            rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+            screen.blit(text, rect)
+
+            pygame.display.flip()
+            pygame.time.wait(3000)
+            running = False
 
     # check collision between projectiles and ball chain
     for p in projectiles[:]:
